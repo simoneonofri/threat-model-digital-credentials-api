@@ -1,0 +1,31 @@
+name: Build Bikeshed
+
+on:
+  push:
+    branches:
+      - main
+  pull_request: {}
+
+jobs:
+  validate-and-publish:
+    name: Validate and Publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check for a Bikeshed source
+        id: source
+        run: |
+          if [ -f index.bs ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "index.bs has not been added yet; skipping the build."
+          fi
+      - uses: w3c/spec-prod@v2
+        if: steps.source.outputs.present == 'true'
+        with:
+          TOOLCHAIN: bikeshed
+          VALIDATE_LINKS: false
+          VALIDATE_PUBRULES: false
+          GH_PAGES_BRANCH: gh-pages
